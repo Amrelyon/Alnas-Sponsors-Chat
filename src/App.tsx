@@ -87,13 +87,22 @@ export default function App() {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
-      if (nextUser && nextUser.emailVerified) {
-        try {
-          await ensureUserWallet(nextUser);
-          const adminOk = await checkIsAdminUser(nextUser.email);
-          setIsAdmin(adminOk);
-        } catch {
+      if (nextUser) {
+        const emailLower = (nextUser.email || '').trim().toLowerCase();
+        if (nextUser.emailVerified && emailLower === 'amrelyon@gmail.com') {
+          setIsAdmin(true);
+        } else if (nextUser.emailVerified) {
+          checkIsAdminUser(nextUser.email)
+            .then(setIsAdmin)
+            .catch(() => setIsAdmin(false));
+        } else {
           setIsAdmin(false);
+        }
+
+        if (nextUser.emailVerified) {
+          ensureUserWallet(nextUser).catch((err) => {
+            console.error('Wallet initialization error:', err);
+          });
         }
       } else {
         setIsAdmin(false);

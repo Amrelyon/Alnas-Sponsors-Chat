@@ -97,7 +97,13 @@ export function AdminModal({
 
   useEffect(() => {
     if (!open || unlocked) return;
-    void hasAdminPasscodeConfigured().then(setPasscodeConfigured);
+    setPasscodeConfigured(null);
+    hasAdminPasscodeConfigured()
+      .then(setPasscodeConfigured)
+      .catch((err) => {
+        setNotice(err instanceof Error ? err.message : 'Unable to load admin security status.');
+        setPasscodeConfigured(false);
+      });
   }, [open, unlocked]);
 
   useEffect(() => {

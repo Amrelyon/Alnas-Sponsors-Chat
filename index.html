@@ -40,13 +40,17 @@
     <!-- Google Page Translator -->
     <script type="text/javascript">
       window.googleTranslateElementInit = function () {
-        if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+        if (
+          window.google &&
+          window.google.translate &&
+          window.google.translate.TranslateElement
+        ) {
           var target = document.getElementById('google_translate_element');
-          if (target && !target.hasChildNodes()) {
+          if (target && !target.querySelector('.goog-te-combo')) {
+            target.innerHTML = '';
             new window.google.translate.TranslateElement(
               {
                 pageLanguage: 'en',
-                layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
                 autoDisplay: false
               },
               'google_translate_element'

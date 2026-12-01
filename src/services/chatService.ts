@@ -167,7 +167,7 @@ export async function ensureUserWallet(user: User): Promise<void> {
         user.displayName || user.email?.split('@')[0] || 'Participant',
         MAX_LENGTHS.authorName
       );
-      const avatar = sanitizeHttpUrl(user.photoURL) || '';
+      const avatar = clampString(sanitizeHttpUrl(user.photoURL), MAX_LENGTHS.authorAvatarUrl);
       await setDoc(walletRef, {
         uid: user.uid,
         username: defaultName,
