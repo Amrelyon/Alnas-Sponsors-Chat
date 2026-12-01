@@ -40,9 +40,10 @@ import {
 import {
   clampString,
   generateRandomCode,
-  INITIAL_ADMIN_PASSWORD_HASH,
+  hashPasswordSalted,
   sanitizeHttpUrl,
   sha256Hex,
+  verifyPasswordSalted,
 } from '../utils/security';
 import { computeMessageDurationHours } from '../utils/sponsorship';
 
@@ -708,25 +709,49 @@ export async function getAdminSettings(): Promise<AdminSettings | null> {
   }
 }
 
+export async function hasAdminPasscodeConfigured(): Promise<boolean> {
+  try {
+    const snap = await getDoc(doc(db, 'admin_settings', 'security'));
+    if (!snap.exists()) return false;
+    const data = snap.data() as AdminSettings;
+    return Boolean(data.passwordHash);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, 'admin_settings/security');
+  }
+}
+
+export async function initializeAdminPasscode(
+  newPassword: string,
+  adminEmail: string
+): Promise<void> {
+  if (newPassword.length < 6) {
+    throw new Error('Admin password must be at least 6 characters.');
+  }
+  const settingsRef = doc(db, 'admin_settings', 'security');
+  const passwordHash = await hashPasswordSalted(newPassword);
+  try {
+    await setDoc(
+      settingsRef,
+      {
+        passwordHash,
+        adminEmail: clampString(adminEmail, MAX_LENGTHS.email) || PRIMARY_ADMIN_EMAIL,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'admin_settings/security');
+  }
+}
+
 export async function verifyAdminPasscode(passcode: string): Promise<boolean> {
-  const inputHash = await sha256Hex(passcode);
   const settingsRef = doc(db, 'admin_settings', 'security');
   try {
     const snap = await getDoc(settingsRef);
-    if (!snap.exists()) {
-      if (inputHash === INITIAL_ADMIN_PASSWORD_HASH) {
-        await setDoc(settingsRef, {
-          passwordHash: INITIAL_ADMIN_PASSWORD_HASH,
-          adminEmail: PRIMARY_ADMIN_EMAIL,
-          updatedAt: serverTimestamp(),
-        });
-        return true;
-      }
-      return false;
-    }
+    if (!snap.exists()) return false;
     const data = snap.data() as AdminSettings;
-    const storedHash = data.passwordHash || INITIAL_ADMIN_PASSWORD_HASH;
-    return inputHash === storedHash;
+    if (!data.passwordHash) return false;
+    return verifyPasswordSalted(passcode, data.passwordHash);
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, 'admin_settings/security');
   }
@@ -752,7 +777,6 @@ export async function requestAdminPasswordReset(
       });
     } else {
       await setDoc(settingsRef, {
-        passwordHash: INITIAL_ADMIN_PASSWORD_HASH,
         adminEmail: PRIMARY_ADMIN_EMAIL,
         resetTokenHash,
         resetExpiresAt,
@@ -816,7 +840,7 @@ export async function confirmAdminPasswordReset(
     if (submittedHash !== data.resetTokenHash) {
       throw new Error('Invalid verification code.');
     }
-    const newPasswordHash = await sha256Hex(newPassword);
+    const newPasswordHash = await hashPasswordSalted(newPassword);
     await updateDoc(settingsRef, {
       passwordHash: newPasswordHash,
       resetTokenHash: '',

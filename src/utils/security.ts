@@ -1,6 +1,3 @@
-export const INITIAL_ADMIN_PASSWORD_HASH =
-  '522c166549a964dc6bb702be407a4c47cf0de817677312db50e490cfb513e83d';
-
 export function sanitizeHttpUrl(raw: string | undefined | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
@@ -72,6 +69,31 @@ export async function sha256Hex(input: string): Promise<string> {
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
+}
+
+export async function hashPasswordSalted(password: string): Promise<string> {
+  const saltBytes = new Uint8Array(16);
+  crypto.getRandomValues(saltBytes);
+  const saltHex = Array.from(saltBytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  const digest = await sha256Hex(`${saltHex}:${password}`);
+  return `${saltHex}:${digest}`;
+}
+
+export async function verifyPasswordSalted(
+  password: string,
+  storedHash: string
+): Promise<boolean> {
+  if (!storedHash) return false;
+  if (storedHash.includes(':')) {
+    const [saltHex, expectedDigest] = storedHash.split(':');
+    if (!saltHex || !expectedDigest) return false;
+    const actualDigest = await sha256Hex(`${saltHex}:${password}`);
+    return actualDigest === expectedDigest;
+  }
+  const actualDigest = await sha256Hex(password);
+  return actualDigest === storedHash;
 }
 
 export function generateRandomCode(length = 6): string {
