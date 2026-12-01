@@ -1,0 +1,6 @@
+{
+  "name": "Alnas Sponsored Chat",
+  "description": "Real-time sponsored multi-media chat platform with Global, Country, and City scoping, Alirada and PayPal balances, auto-recycling capacity, and admin moderation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

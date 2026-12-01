@@ -1,0 +1,534 @@
+{
+  "entities": {
+    "SystemConfig": {
+      "title": "SystemConfig",
+      "description": "Global platform configuration for capacity limits, durations, and payment display settings.",
+      "type": "object",
+      "properties": {
+        "maxCapacity": {
+          "type": "number",
+          "description": "Maximum number of message records before auto-recycling oldest records."
+        },
+        "freeDurationMinutes": {
+          "type": "number",
+          "description": "Active lifetime in minutes for free chat messages."
+        },
+        "aliradaPtsPerPack": {
+          "type": "number",
+          "description": "Alirada points per unit quantity (25)."
+        },
+        "aliradaHoursPer25Pts": {
+          "type": "number",
+          "description": "Base sponsored duration hours per 25 Alirada points."
+        },
+        "paypalHoursPerUsd": {
+          "type": "number",
+          "description": "Sponsored duration hours per 1 USD spent via PayPal."
+        },
+        "paypalHostedButtonId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "PayPal Hosted Button identifier."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "maxCapacity",
+        "freeDurationMinutes",
+        "aliradaPtsPerPack",
+        "aliradaHoursPer25Pts",
+        "paypalHoursPerUsd",
+        "paypalHostedButtonId",
+        "updatedAt"
+      ]
+    },
+    "SystemCounters": {
+      "title": "SystemCounters",
+      "description": "Atomic database capacity counters, recycle cycle index, and pinned currency purchase totals.",
+      "type": "object",
+      "properties": {
+        "storedCount": {
+          "type": "number"
+        },
+        "totalWrites": {
+          "type": "number"
+        },
+        "totalPurchases": {
+          "type": "number"
+        },
+        "recycleCycle": {
+          "type": "number"
+        },
+        "totalAliradaBought": {
+          "type": "number"
+        },
+        "totalPaypalBought": {
+          "type": "number"
+        },
+        "lastMessageId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "storedCount",
+        "totalWrites",
+        "totalPurchases",
+        "recycleCycle",
+        "totalAliradaBought",
+        "totalPaypalBought",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single multi-media chat card supporting text, image, video, document, and link with scope and sponsorship metadata.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["global", "country", "city"]
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "documentUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "documentName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "linkUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "linkLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "isSponsored": {
+          "type": "boolean"
+        },
+        "paymentCurrency": {
+          "type": "string",
+          "enum": ["free", "alirada", "paypal"]
+        },
+        "amountPaid": {
+          "type": "number"
+        },
+        "durationHours": {
+          "type": "number"
+        },
+        "capacitySlot": {
+          "type": "number"
+        },
+        "capacityLimit": {
+          "type": "number"
+        },
+        "cycleNumber": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "scope",
+        "isSponsored",
+        "paymentCurrency",
+        "amountPaid",
+        "durationHours",
+        "capacitySlot",
+        "capacityLimit",
+        "cycleNumber",
+        "expiresAt",
+        "createdAt"
+      ]
+    },
+    "UserWallet": {
+      "title": "UserWallet",
+      "description": "Per-user separate Alirada and PayPal balances, expiry timestamps, message quotas, and chat profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "aliradaBalance": {
+          "type": "number"
+        },
+        "aliradaTotalBought": {
+          "type": "number"
+        },
+        "aliradaMessageQuota": {
+          "type": "number"
+        },
+        "aliradaExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "paypalBalance": {
+          "type": "number"
+        },
+        "paypalTotalBought": {
+          "type": "number"
+        },
+        "paypalMessageQuota": {
+          "type": "number"
+        },
+        "paypalExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "freeMessageQuotaRemaining": {
+          "type": "number"
+        },
+        "freeQuotaResetAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "aliradaBalance",
+        "aliradaTotalBought",
+        "aliradaMessageQuota",
+        "paypalBalance",
+        "paypalTotalBought",
+        "paypalMessageQuota",
+        "freeMessageQuotaRemaining",
+        "updatedAt"
+      ]
+    },
+    "BalancePurchase": {
+      "title": "BalancePurchase",
+      "description": "Individual Alirada or PayPal balance purchase record with database capacity counter.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["alirada", "paypal"]
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["PTS", "USD"]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "messageQuotaGranted": {
+          "type": "number"
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capacityIndex": {
+          "type": "number"
+        },
+        "capacityLimit": {
+          "type": "number"
+        },
+        "cycleNumber": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "provider",
+        "currency",
+        "amount",
+        "quantity",
+        "messageQuotaGranted",
+        "orderId",
+        "capacityIndex",
+        "capacityLimit",
+        "cycleNumber",
+        "expiresAt",
+        "createdAt"
+      ]
+    },
+    "CardReport": {
+      "title": "CardReport",
+      "description": "User-submitted report on a chat card with direct link for admin review.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cardLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "messagePreview": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "reportedAuthorName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "reporterUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "deleted", "kept"]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "messageId",
+        "cardLink",
+        "messagePreview",
+        "reportedAuthorName",
+        "reporterUid",
+        "reason",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Blocked user entry managed exclusively by admins, active until database capacity recycles/resets.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "blockedUntilCycle": {
+          "type": "number"
+        },
+        "blockedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "username",
+        "imageUrl",
+        "blockedUntilCycle",
+        "blockedBy",
+        "createdAt"
+      ]
+    },
+    "AdminDelegate": {
+      "title": "AdminDelegate",
+      "description": "Delegated admin record granting admin panel privileges to an email address.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Admin-only security hashes, reset tokens, and PayPal/notification settings.",
+      "type": "object",
+      "properties": {
+        "passwordHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "resetTokenHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "resetExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "adminEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "paypalClientId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "paypalHostedButtonId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "emailWebhookUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/system/config": {
+      "schema": { "$ref": "#/entities/SystemConfig" },
+      "description": "Singleton platform configuration document."
+    },
+    "/system/counters": {
+      "schema": { "$ref": "#/entities/SystemCounters" },
+      "description": "Singleton atomic counters for capacity recycling and pinned currency totals."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Public chat messages with multi-media attachments, scope, and sponsorship duration."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/UserWallet" },
+      "description": "Owner-isolated user sponsorship wallet and profile."
+    },
+    "/balance_purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/BalancePurchase" },
+      "description": "Individual Alirada and PayPal balance purchase records."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/CardReport" },
+      "description": "Reported chat cards queued for admin action."
+    },
+    "/blocked_users/{emailId}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Admin-managed user blocks active until database capacity recycles/resets."
+    },
+    "/admin_delegates/{emailId}": {
+      "schema": { "$ref": "#/entities/AdminDelegate" },
+      "description": "Delegated admin emails authorized by the primary or existing admins."
+    },
+    "/admin_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminSettings" },
+      "description": "Admin-only security credentials and payment/notification settings."
+    }
+  }
+}

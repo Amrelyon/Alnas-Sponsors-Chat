@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    top: 0 !important;
+    position: static !important;
+  }
+
+  .font-cinzel {
+    font-family: 'Cinzel', Georgia, serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Hide Google Translate top ribbon/banner frame cleanly */
+iframe.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+body > .skiptranslate {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+}
+
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+
+/* Style Google Translate widget compactly */
+#google_translate_element .goog-te-gadget {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-size: 0 !important;
+  color: transparent !important;
+}
+
+#google_translate_element .goog-te-gadget-simple {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(212, 175, 55, 0.45) !important;
+  background-color: transparent !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  cursor: pointer !important;
+}
+
+#google_translate_element .goog-te-gadget-simple img {
+  display: none !important;
+}
+
+#google_translate_element .goog-te-gadget-simple span,
+#google_translate_element .goog-te-gadget-simple a {
+  color: inherit !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+}
+
+html.dark #google_translate_element .goog-te-gadget-simple {
+  color: #f3f4f6 !important;
+  background-color: #2a2d32 !important;
+}
+
+html:not(.dark) #google_translate_element .goog-te-gadget-simple {
+  color: #18181b !important;
+  background-color: #f9fafb !important;
+}
